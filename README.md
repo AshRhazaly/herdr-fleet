@@ -66,7 +66,7 @@ In Herdr the same queue is a panel: the list on the left, the selected item with
 ## Install
 
 ```
-git clone <this repo> ~/code/herdr-fleet
+git clone git@github.com:AshRhazaly/herdr-fleet.git ~/code/herdr-fleet
 cd ~/code/herdr-fleet
 ./install.sh              # or: ./install.sh ~/path/to/your/notes
 ```
