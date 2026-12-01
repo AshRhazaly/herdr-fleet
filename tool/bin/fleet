@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Resolve through the symlink in ~/.local/bin so src/ is found next to the real file.
+SELF="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+HERE="$(cd "$(dirname "$SELF")" && pwd)"
+# The Herdr app and herdr-core start programs with a bare PATH: no fnm node, no ~/.local/bin.
+export PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin"
+NODE="$(command -v node || true)"
+[[ -n "$NODE" ]] || NODE="$HOME/.local/share/fnm/aliases/default/bin/node"
+exec "$NODE" "$HERE/../src/cli.ts" "$@"

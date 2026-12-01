@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+*.log
+
+# Scratch copies of private briefs used while building the templates. Never commit.
+/leads/

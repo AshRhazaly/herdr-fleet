@@ -1,0 +1,9 @@
+{
+  "name": "fleet",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "FLEET_CONFIG=test/fixtures/config.json node --test 'test/**/*.test.ts'"
+  }
+}

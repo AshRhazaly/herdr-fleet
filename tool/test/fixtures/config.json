@@ -1,0 +1,54 @@
+{
+  "owner": "Sam",
+  "home": "test/fixtures/home",
+  "utcOffsetHours": 8,
+  "repos": {
+    "app": {
+      "path": "${FLEET_DEV_DIR}/app",
+      "github": "acme/app"
+    },
+    "ops": {
+      "path": "${FLEET_DEV_DIR}/ops",
+      "github": "acme/ops"
+    }
+  },
+  "leads": [
+    {
+      "name": "notes",
+      "repo": "home"
+    },
+    {
+      "name": "build",
+      "repo": "app"
+    },
+    {
+      "name": "ops",
+      "repo": "ops"
+    }
+  ],
+  "shells": [
+    {
+      "name": "dev-server",
+      "cwd": "${FLEET_DEV_DIR}/app"
+    },
+    {
+      "name": "wildcard",
+      "cwd": "~"
+    }
+  ],
+  "prRepo": "app",
+  "prCommands": [
+    "code-review",
+    "tiered-review",
+    "security-review",
+    "addressing-review-threads"
+  ],
+  "shortNames": {
+    "code-review": "review",
+    "tiered-review": "review",
+    "security-review": "secreview",
+    "capture-meeting": "capture",
+    "one-on-one": "1on1"
+  },
+  "reviewCommand": "/tiered-review high"
+}

@@ -1,0 +1,22 @@
+{
+  "owner": "Sam",
+  "home": "~/fleet-home",
+  "utcOffsetHours": 0,
+  "hours": { "days": [1, 2, 3, 4, 5], "open": "09:00", "close": "18:00" },
+  "tickMinutes": 120,
+  "maxWorkers": 4,
+  "repos": {
+    "app": { "path": "~/code/app", "github": "your-org/app" }
+  },
+  "leads": [
+    { "name": "notes", "repo": "home" },
+    { "name": "code", "repo": "app" }
+  ],
+  "shells": [
+    { "name": "scratch", "cwd": "~" }
+  ],
+  "prRepo": "app",
+  "prCommands": ["code-review", "security-review"],
+  "shortNames": { "code-review": "review", "security-review": "secreview" },
+  "reviewCommand": "/code-review high"
+}

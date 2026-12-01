@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Send one request to a new fleet worker.
+#   f /code-review high <PR url>     from any shell (f is a symlink to this file).
+#   f                                asks for the request.
+# In the Herdr app the Fleet panel (cmd-i) has the same box at the top.
+set -euo pipefail
+
+SELF="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+FLEET="$(dirname "$SELF")/fleet"
+
+if [[ $# -gt 0 ]]; then
+  exec "$FLEET" dispatch "$*"
+fi
+
+printf '\033[90mSlash command or plain request. PR links run in a worktree. @<repo> or @<lead> to override where it runs. Empty line cancels.\033[0m\n'
+read -r -e -p $'\e[1msend › \e[0m' line || exit 0
+[[ -n "${line// }" ]] || exit 0
+
+if out="$("$FLEET" dispatch "$line" 2>&1)"; then
+  printf '\033[32m%s\033[0m\n' "$out"
+  sleep 1.5
+else
+  printf '\033[31m%s\033[0m\n' "$out"
+  read -r -n 1 -s -p 'any key to close' _ || true
+fi

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Copies the Fleet queue panel into the Herdr app and checks it loads.
+# A copy, not a symlink: Herdr does not reload a mod through a symlinked folder.
+set -euo pipefail
+SELF="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+SRC="$(cd "$(dirname "$SELF")/../herdr-mod/fleet" && pwd)"
+DEST="${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/fleet"
+mkdir -p "$DEST"
+cp "$SRC/main.js" "$SRC/mod.json" "$DEST/"
+herdr-app check "$DEST"
