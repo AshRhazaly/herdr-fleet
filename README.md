@@ -4,11 +4,15 @@ A small fleet of Claude Code agents that watch your work and queue up what needs
 
 You get one list to work through instead of a dozen terminals to babysit.
 
+![The Fleet queue in Herdr: open items on the left, the selected item's summary, proposed action and evidence on the right](docs/queue.png)
+
+The screenshots use a demo queue with made-up items.
+
+## How it works
+
 ![How a fleet runs](docs/architecture.png)
 
 The diagram source is `docs/architecture.excalidraw`. Open it at excalidraw.com to edit.
-
-## How it works
 
 Leads are agents that stay running. Each has a brief, a Markdown file that says what to watch and what to file. The kit ships two: `notes` watches your to-dos and meeting notes, and `code` watches one repository for your PRs, review requests and a red build.
 
@@ -100,24 +104,7 @@ Each rejection reason lands in `preferences.md`, which every agent reads before 
 
 ## What an item looks like
 
-Output from a demo queue with made-up items:
-
-```
-$ fleet list
-20261201-180825-code-b759        P2  code/review        CI red on #128
-20261201-180825-review-131-9c0f  P2  review-131/review  Review #131: retry queue
-
-$ fleet show 20261201-180825-review-131-9c0f
-# Review #131: retry queue
-
-Review of #131 is ready: 1 blocking, 1 should-fix, 2 nits.
-
-## Proposed action
-
-B1 (src/queue/retry.ts:42): "This retries immediately on every failure. Add a backoff."
-S1 (src/queue/retry.ts:57): "The error is swallowed here. Log it with the job id."
-Recommended: request changes.
-```
+![A code review item: numbered findings as the proposed action, with Approve, Edit, Talk, Defer and Reject below](docs/review-item.png)
 
 Findings are numbered so you can answer in a few words. Replying "post B1 and S1, drop the nits" approves those two comments and nothing else.
 
