@@ -42,7 +42,7 @@ test('worker names: short command, PR or local time, deduped', () => {
   assert.equal(workerName(parseLine(`/code-review high ${PR}`), ['review-4600'], now), 'review-4600-2')
   assert.equal(workerName(parseLine('/capture-meeting https://notion.so/x'), [], now), 'capture-1432')
   assert.equal(workerName(parseLine('/one-on-one Robin'), [], now), '1on1-1432')
-  assert.equal(workerName(parseLine('look at the FAPI dates'), [], now), 'task-1432')
+  assert.equal(workerName(parseLine('look at the release dates'), [], now), 'task-1432')
   assert.equal(workerName(parseLine('/superpowers:brainstorming x'), [], now), 'brainstorming-1432')
 })
 
