@@ -7,8 +7,9 @@ import { join, resolve } from 'node:path'
 
 // A lead is an always-on agent in its own Herdr space. `repo` names an entry in `repos`, or "home".
 export type LeadConfig = { name: string; repo: string }
-// A plain terminal that `fleet up` keeps around (a dev server, a scratch shell).
-export type ShellConfig = { name: string; cwd: string }
+// A space `fleet up` keeps around that is not a lead: a dev server, or with
+// `argv: ["claude"]` a general-purpose session you work in and send requests from.
+export type ShellConfig = { name: string; cwd: string; argv?: string[] }
 // `github` is "owner/name". With it, PR links to that repo run in a worktree of this checkout.
 export type RepoConfig = { path: string; github?: string }
 

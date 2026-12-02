@@ -18,7 +18,7 @@ export const leads = (): LeadSpec[] => [
 
 // Plain terminals: the shells from the config, and the timer that drives the sweeps.
 export const shells = (): ShellSpec[] => [
-  ...config().shells.map((s) => ({ name: s.name, cwd: expand(s.cwd) })),
+  ...config().shells.map((s) => ({ name: s.name, cwd: expand(s.cwd), argv: s.argv })),
   { name: 'fleet-loop', cwd: homeDir(), argv: ['fleet', 'loop'] },
 ]
 

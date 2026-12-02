@@ -60,6 +60,11 @@ for f in "$REPO"/template/leads/*.md; do copy_new "$f" "$HOME_WS/leads/$(basenam
 copy_new "$REPO/template/preferences.md" "$HOME_WS/preferences.md"
 copy_new "$REPO/template/days-off.md" "$HOME_WS/days-off.md"
 
+# 2b. The send-off skill, so any Claude Code session can hand a request to a worker.
+SKILL_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/send-off"
+mkdir -p "$SKILL_DIR"
+copy_new "$REPO/template/skills/send-off/SKILL.md" "$SKILL_DIR/SKILL.md"
+
 # 3. The config, with the home workspace filled in.
 mkdir -p "$FLEET_HOME"
 if [[ -e "$FLEET_HOME/config.json" ]]; then

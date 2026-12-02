@@ -34,6 +34,13 @@
     {
       "name": "wildcard",
       "cwd": "~"
+    },
+    {
+      "name": "plan",
+      "cwd": "${FLEET_DEV_DIR}/home",
+      "argv": [
+        "claude"
+      ]
     }
   ],
   "prRepo": "app",

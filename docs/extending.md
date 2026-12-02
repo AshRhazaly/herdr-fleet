@@ -35,6 +35,21 @@ With a `github` name, a PR link to that repository runs in a detached worktree u
 
 Set `prRepo` to the repository a bare number should mean.
 
+## Add a space that is not a lead
+
+`shells` lists spaces that `fleet up` keeps open without a brief:
+
+```json
+"shells": [
+  { "name": "plan", "cwd": "~/fleet-home", "argv": ["claude"] },
+  { "name": "dev-server", "cwd": "~/code/app" }
+]
+```
+
+With `argv` the space runs that command. `plan` above is a general-purpose Claude Code session to work in and send requests from. Without `argv` you get a plain terminal.
+
+The `send-off` skill is installed at `~/.claude/skills/send-off/SKILL.md`. Edit it to change the phrases that trigger it.
+
 ## Change the schedule
 
 `hours.days` uses 0 for Sunday through 6 for Saturday. `hours.open` and `hours.close` are `"HH:MM"`. `tickMinutes` counts from opening time, so 120 with a 09:00 start ticks at 09:00, 11:00, 13:00, 15:00 and 17:00.

@@ -290,7 +290,7 @@ const main = async (): Promise<void> => {
       const c = config()
       return console.log(JSON.stringify({
         file: configFile(), owner: c.owner, home: homeDir(), briefs: leadsDir(), preferences: preferencesFile(),
-        leads: leadNames(), repos: Object.keys(c.repos), hours: c.hours, utcOffset: offsetLabel(),
+        leads: leadNames(), spaces: c.shells.map((s) => s.name), repos: Object.keys(c.repos), hours: c.hours, utcOffset: offsetLabel(),
         tickMinutes: c.tickMinutes, maxWorkers: c.maxWorkers,
       }, null, 2))
     }

@@ -13,7 +13,7 @@
     { "name": "code", "repo": "app" }
   ],
   "shells": [
-    { "name": "scratch", "cwd": "~" }
+    { "name": "plan", "cwd": "~/fleet-home", "argv": ["claude"] }
   ],
   "prRepo": "app",
   "prCommands": ["code-review", "security-review"],
