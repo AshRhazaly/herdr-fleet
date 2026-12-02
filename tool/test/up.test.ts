@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { plan, shells, leads } from '../src/up.ts'
+import { plan, shells, leads, leadArgv } from '../src/up.ts'
 import type { Agent } from '../src/herdr.ts'
 
 const agent = (name: string): Agent => ({ name, state: 'idle', address: 't1' })
@@ -16,4 +16,12 @@ test('plan is a no-op when everything runs', () => {
   const p = plan([...leads(), ...shells()].map((x) => agent(x.name)))
   assert.equal(p.startLeads.length, 0)
   assert.equal(p.startShells.length, 0)
+})
+
+test('a lead runs the fleet-wide agent unless it names its own', () => {
+  const [notes] = leads()
+  assert.deepEqual(notes.agent, ['claude'])
+  const codex = { ...notes, agent: ['codex', '--no-daemon'] }
+  assert.deepEqual(leadArgv(codex).slice(0, 4), ['env', 'FLEET_WORKER=1', 'codex', '--no-daemon'])
+  assert.match(leadArgv(codex).at(-1) ?? '', /Read your standing brief/)
 })

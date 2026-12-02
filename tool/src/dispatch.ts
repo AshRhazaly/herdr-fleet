@@ -114,15 +114,22 @@ export const beatSettings = (beat: string): string => {
   return JSON.stringify({ hooks: { UserPromptSubmit: hook, PostToolUse: hook, Stop: hook } })
 }
 
-// The request is Claude's first message, so it cannot be lost to a session that is still booting.
+// The request is the agent's first message, so it cannot be lost to a session that is still booting.
+// FLEET_WORKER=1 marks the session as a fleet agent, for any hook of yours that should skip them.
+// Claude Code gets heartbeat hooks and a system prompt. Any other agent gets the worker rules and
+// the request as one opening message, and has no heartbeat.
+export const workerArgv = (w: Worker, beat: string, agent = config().workerAgent): string[] =>
+  agent?.length
+    ? ['env', 'FLEET_WORKER=1', ...agent, `${systemPrompt(w)}\n\nThe request:\n${w.line}`]
+    : [
+        'env', 'FLEET_WORKER=1', 'claude', '--permission-mode', 'auto',
+        '--settings', beatSettings(beat),
+        '--append-system-prompt', systemPrompt(w), w.line,
+      ]
+
 const startWorker = async (paths: FleetPaths, w: Worker): Promise<void> => {
   const { cwd, worktree } = await prepareCwd(w)
-  // FLEET_WORKER=1 marks the session as a fleet agent, for any hook of yours that should skip them.
-  const argv = [
-    'env', 'FLEET_WORKER=1', 'claude', '--permission-mode', 'auto',
-    '--settings', beatSettings(beatFile(paths, w.name)),
-    '--append-system-prompt', systemPrompt(w), w.line,
-  ]
+  const argv = workerArgv(w, beatFile(paths, w.name))
   const started = await startAgent({ name: w.name, cwd, argv })
   writeFileSync(beatFile(paths, w.name), '')
   updateWorker(paths, w.name, { state: 'running', cwd, worktree, workspace: started.space, pane: started.address, stalled: undefined })

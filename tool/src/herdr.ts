@@ -97,7 +97,9 @@ export const spaceId = (name: string): string => `fleet-${name}`
 
 // The core starts programs with its own environment, which has no node, gh or fleet on PATH.
 // Going through the login shell gives the agent the same PATH a terminal tab has.
-const viaLoginShell = (argv: string[]): string[] => [process.env.SHELL ?? '/bin/zsh', '-lic', 'exec "$@"', 'fleet', ...argv]
+// DISABLE_AUTO_UPDATE stops oh-my-zsh asking "Would you like to update?" before the agent starts,
+// which leaves the space stuck on a prompt nobody sees.
+const viaLoginShell = (argv: string[]): string[] => ['env', 'DISABLE_AUTO_UPDATE=true', process.env.SHELL ?? '/bin/zsh', '-lic', 'exec "$@"', 'fleet', ...argv]
 
 export type StartOpts = { name: string; cwd: string; argv?: string[] }
 export type Started = { address: string; space: string }

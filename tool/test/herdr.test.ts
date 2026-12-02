@@ -63,7 +63,7 @@ test('startAgent runs the program through the login shell in its own named space
   const started = await startAgent({ name: 'notes', cwd: '/tmp', argv: ['claude', 'read your brief'] })
   assert.deepEqual(started, { address: 't9', space: 'fleet-notes' })
   assert.deepEqual(calls(), [
-    'run --bg --json --keep --no-parent --name notes --cwd /tmp --label herdr.space=fleet-notes -- /bin/zsh -lic exec "$@" fleet claude read your brief',
+    'run --bg --json --keep --no-parent --name notes --cwd /tmp --label herdr.space=fleet-notes -- env DISABLE_AUTO_UPDATE=true /bin/zsh -lic exec "$@" fleet claude read your brief',
     'do space.rename --id fleet-notes --name notes',
   ])
 })

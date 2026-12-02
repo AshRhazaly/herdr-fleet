@@ -114,7 +114,7 @@ test('dispatch --wait starts a worker in its own space with the line as its firs
   const out = fleet('dispatch', '--wait', '@notes', '/code-review', 'high', '4600')
   assert.match(out, /^review-4600 starting in home#4600$/m)
   const calls = readFileSync(log, 'utf8')
-  assert.match(calls, /^run --bg --json --keep --no-parent --name review-4600 --cwd \S+home --label herdr\.space=fleet-review-4600 -- \/bin\/zsh -lic exec "\$@" fleet env FLEET_WORKER=1 claude --permission-mode auto --settings \{"hooks":\{"UserPromptSubmit":\[\{"hooks":\[\{"type":"command","command":"touch '\S+workers\/review-4600\.beat'"\}\]\}\].*\} --append-system-prompt You are fleet worker "review-4600"/m)
+  assert.match(calls, /^run --bg --json --keep --no-parent --name review-4600 --cwd \S+home --label herdr\.space=fleet-review-4600 -- env DISABLE_AUTO_UPDATE=true \/bin\/zsh -lic exec "\$@" fleet env FLEET_WORKER=1 claude --permission-mode auto --settings \{"hooks":\{"UserPromptSubmit":\[\{"hooks":\[\{"type":"command","command":"touch '\S+workers\/review-4600\.beat'"\}\]\}\].*\} --append-system-prompt You are fleet worker "review-4600"/m)
   assert.match(calls, /then stop\. \/code-review high 4600$/m)
   assert.match(calls, /^do space\.rename --id fleet-review-4600 --name review-4600$/m)
   assert.equal(worker('review-4600').state, 'running')

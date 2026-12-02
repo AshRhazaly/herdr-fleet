@@ -35,6 +35,20 @@ With a `github` name, a PR link to that repository runs in a detached worktree u
 
 Set `prRepo` to the repository a bare number should mean.
 
+## Run a different agent
+
+`agent` is the command every lead and the chief run. A lead can override it with its own `agent`, and `workerAgent` sets it for workers:
+
+```json
+"agent": ["claude"],
+"leads": [{ "name": "code", "repo": "app", "agent": ["codex", "--no-daemon"] }],
+"workerAgent": ["cursor-agent"]
+```
+
+The opening message is appended as the last argument. For a lead that is one line telling it to read its brief. For a worker on Claude Code it is your request, with the worker rules in the system prompt. For a worker on any other agent the rules and the request arrive together as one message, and there are no heartbeat hooks, so `fleet workers status` can show it as stalled while it is working.
+
+The briefs in `leads/` use `fleet add` from a shell, which any agent that can run commands can do. The parts that assume Claude Code are slash commands, skills and the permission prompt wording in `_worker.md`.
+
 ## Add a space that is not a lead
 
 `shells` lists spaces that `fleet up` keeps open without a brief:

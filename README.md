@@ -1,6 +1,6 @@
 # herdr-fleet
 
-A small fleet of Claude Code agents that watch your work and queue up what needs you. None of them posts, pushes, merges or sends anything until you approve it.
+A small fleet of AI agents that watch your work and queue up what needs you. They run Claude Code by default, and any space can run Codex, Cursor or another agent CLI instead. The work does not have to be code: meeting notes, to-dos, drafts and follow-ups go through the same queue. None of them posts, pushes, merges or sends anything until you approve it.
 
 It runs in Herdr, a desktop app with a real window: a sidebar of spaces, tabs, buttons and panels you can click. It is not a terminal UI, so you do not need tmux or a set of memorised key chords to use it. You get one list to work through instead of a dozen terminals to babysit.
 
@@ -31,12 +31,12 @@ The queue is where everything lands. An item has a title, a summary, an exact pr
 | Term | Meaning |
 |---|---|
 | Space | Herdr's unit of work: one entry in the sidebar with its own tabs and terminals. Each agent gets one. |
-| Agent | A Claude Code session running in a space. Herdr shows whether it is working, idle or waiting on you. |
+| Agent | An AI session running in a space: Claude Code by default, or Codex, Cursor or another agent CLI. Herdr shows whether it is working, idle or waiting on you. |
 | Lead | An agent that stays running and watches the sources in its brief. |
 | Brief | The Markdown file that tells a lead what to watch and what to file. |
 | Chief of staff | The lead that runs the others: it starts each sweep and tidies the queue. |
 | Worker | An agent started for one request. It closes when you have dealt with its item. |
-| Plan space | Your own general-purpose Claude Code session, where you work and send requests off. |
+| Plan space | Your own general-purpose agent session, where you work and send requests off. |
 | Queue | The list of items waiting for your decision. |
 | Item | One thing an agent wants to do: a summary, an exact proposed action and evidence. |
 | Fleet panel | The queue as a panel inside Herdr, opened with `cmd-i`. |
@@ -49,7 +49,7 @@ You need:
 
 - macOS
 - the Herdr desktop app, with `herdr-app` and `hc` on your PATH (tested with herdr-app 0.1.18 and hc 0.1.22)
-- Claude Code (`claude`)
+- Claude Code (`claude`). Other agents are optional, see "Other agents" below
 - Node 24 or newer
 - `git`, plus `gh` for PR links and `fleet reviews`
 
@@ -84,12 +84,69 @@ Everything personal is in `~/.fleet/config.json`. `fleet config` prints what the
 | `tickMinutes` | Minutes between sweeps, counted from opening time. |
 | `maxWorkers` | How many workers run at once. The rest wait in line. |
 | `repos` | Named checkouts. Give one a `github` name ("owner/repo") and PR links to it run in a worktree. |
-| `leads` | Each lead's name and the repo it sits in, or `"home"`. The chief is added for you. |
+| `leads` | Each lead's name and the repo it sits in, or `"home"`. The chief is added for you. A lead can name its own `agent`. |
+| `agent` | The command every lead runs. Default `["claude"]`. |
+| `workerAgent` | The command workers run. Leave it out for Claude Code. |
 | `shells` | Other spaces `fleet up` keeps open. With `argv` it runs a command: the example config starts `claude` in a space called `plan`. Without it you get a plain terminal, for a dev server. |
 | `prRepo` | The repo a bare number means, as in `/code-review 128`. |
 | `prCommands` | Slash commands that take a PR. |
 | `shortNames` | Worker name prefixes per command: `code-review` gives `review-128`. |
 | `reviewCommand` | What `fleet reviews --dispatch` runs on each PR. |
+
+## Other agents
+
+A space runs whatever command you give it, so the fleet is not tied to one provider.
+
+```json
+"agent": ["claude"],
+"leads": [
+  { "name": "notes", "repo": "home" },
+  { "name": "code", "repo": "app", "agent": ["codex", "--no-daemon"] }
+],
+"shells": [
+  { "name": "plan", "cwd": "~/fleet-home", "argv": ["cursor-agent"] }
+],
+"workerAgent": ["codex", "--no-daemon"]
+```
+
+The fleet passes the opening message as the last argument, so any CLI that accepts a first prompt that way will start. Codex needs `--no-daemon` under Herdr.
+
+What has been tried: Claude Code, in daily use. Codex and Cursor leads and workers start with the right command in the tests, but nobody has run a full sweep with them yet. Two things differ from Claude Code:
+
+- Workers on another agent have no heartbeat, so a long quiet one can be flagged as stalled when it is fine.
+- Slash commands and skills such as `/code-review` and `send-off` belong to Claude Code. Another agent gets the request as plain words.
+
+## Not only for code
+
+Nothing in the queue is specific to engineering. A lead watches whatever its brief names, through whatever tools the agent already has: files on disk, a calendar, chat, a document or ticket connector. You can run a fleet with no repositories at all:
+
+```json
+"repos": {},
+"leads": [
+  { "name": "notes", "repo": "home" },
+  { "name": "people", "repo": "home" }
+]
+```
+
+Briefs that work well outside code:
+
+- Meetings: after each meeting note lands, file the action items that are yours and a draft follow-up to the attendees.
+- One-to-ones: the day before, file talking points built from the last notes and anything open since.
+- To-dos: every morning, file what is overdue and what a calendar change has made urgent.
+- Documents: when a shared document you own gets comments, file a draft reply for each.
+- Vendors and hiring: when a thread has waited three days on you, file a draft reply.
+
+Requests from the plan space work the same way:
+
+```
+f draft a reply to the thread about the renewal quote
+f summarise yesterday's planning notes into decisions and owners
+f prepare talking points for my 1-1 with Sam tomorrow
+```
+
+The rule is the same as for code. The agent drafts, you approve, and only then does anything get posted or sent. Email is always left as a draft for you to send.
+
+You still install it from a terminal once, and you need Node and git for that.
 
 ## Daily use
 

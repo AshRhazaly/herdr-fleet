@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseLine, workerName } from '../src/dispatch.ts'
+import { parseLine, workerName, workerArgv } from '../src/dispatch.ts'
 import { nextToStart, vanished, summary, type Worker } from '../src/workers.ts'
 
 const PR = 'https://github.com/acme/app/pull/4600'
@@ -86,4 +86,15 @@ test('"then:" pre-approves steps only on a PR review command', () => {
   assert.equal(parseLine(`/tiered-review high ${PR}`).preapproved, undefined)
   assert.equal(parseLine('summarise the thread then: post it in Slack').preapproved, undefined)
   assert.equal(parseLine(`look at ${PR} then: merge it`).preapproved, undefined)
+})
+
+test('a worker runs Claude Code with hooks by default, or the configured agent with one opening message', () => {
+  const worker = w('task-9', 'waiting', '1')
+  const claude = workerArgv(worker, '/tmp/beat', undefined)
+  assert.deepEqual(claude.slice(0, 5), ['env', 'FLEET_WORKER=1', 'claude', '--permission-mode', 'auto'])
+  assert.equal(claude.at(-1), '/x')
+  const other = workerArgv(worker, '/tmp/beat', ['cursor-agent'])
+  assert.deepEqual(other.slice(0, 3), ['env', 'FLEET_WORKER=1', 'cursor-agent'])
+  assert.equal(other.length, 4)
+  assert.match(other[3], /You are fleet worker "task-9"[\s\S]*The request:\n\/x$/)
 })

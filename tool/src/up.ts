@@ -5,15 +5,15 @@ import { listAgents, startAgent, waitAgent, notify, type Agent } from './herdr.t
 import { config, expand, homeDir, leadsDir, repoDir, CHIEF, HOME_REPO } from './config.ts'
 
 // Each one is a named terminal in its own Herdr space.
-export type LeadSpec = { name: string; cwd: string; brief: string }
+export type LeadSpec = { name: string; cwd: string; brief: string; agent: string[] }
 export type ShellSpec = { name: string; cwd: string; argv?: string[] }
 
 const brief = (name: string): string => join(leadsDir(), `${name}.md`)
 
 // The configured leads, then the chief, which sweeps them.
 export const leads = (): LeadSpec[] => [
-  ...config().leads.map((l) => ({ name: l.name, cwd: repoDir(l.repo), brief: brief(l.name) })),
-  { name: CHIEF, cwd: repoDir(HOME_REPO), brief: brief(CHIEF) },
+  ...config().leads.map((l) => ({ name: l.name, cwd: repoDir(l.repo), brief: brief(l.name), agent: l.agent ?? config().agent })),
+  { name: CHIEF, cwd: repoDir(HOME_REPO), brief: brief(CHIEF), agent: config().agent },
 ]
 
 // Plain terminals: the shells from the config, and the timer that drives the sweeps.
@@ -41,9 +41,11 @@ export const briefPrompt = (lead: LeadSpec): string => {
   ].join(' ')
 }
 
-// The brief is Claude's first message, so it cannot be lost to a session that is still booting.
+// The brief is the agent's first message, so it cannot be lost to a session that is still booting.
+export const leadArgv = (lead: LeadSpec): string[] => ['env', 'FLEET_WORKER=1', ...lead.agent, briefPrompt(lead)]
+
 const startLead = async (lead: LeadSpec): Promise<void> => {
-  const started = await startAgent({ name: lead.name, cwd: lead.cwd, argv: ['env', 'FLEET_WORKER=1', 'claude', briefPrompt(lead)] })
+  const started = await startAgent({ name: lead.name, cwd: lead.cwd, argv: leadArgv(lead) })
   console.log(`started ${lead.name} (${started.address})`)
   await waitAgent(lead.name, 180_000).catch(() => undefined)
   console.log(`briefed ${lead.name}`)

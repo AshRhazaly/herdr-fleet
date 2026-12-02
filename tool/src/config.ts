@@ -6,7 +6,8 @@ import { join, resolve } from 'node:path'
 // $FLEET_CONFIG, or ~/.fleet/config.json. See fleet.config.example.json at the repo root.
 
 // A lead is an always-on agent in its own Herdr space. `repo` names an entry in `repos`, or "home".
-export type LeadConfig = { name: string; repo: string }
+// `agent` overrides the fleet-wide `agent` command for this lead, e.g. ["codex", "--no-daemon"].
+export type LeadConfig = { name: string; repo: string; agent?: string[] }
 // A space `fleet up` keeps around that is not a lead: a dev server, or with
 // `argv: ["claude"]` a general-purpose session you work in and send requests from.
 export type ShellConfig = { name: string; cwd: string; argv?: string[] }
@@ -24,6 +25,12 @@ export type Config = {
   tickMinutes: number
   maxWorkers: number
   repos: Record<string, RepoConfig>
+  // The coding agent every lead runs, as a command. Its first message is appended as the last
+  // argument, so any CLI that takes an opening prompt works: ["claude"], ["codex", "--no-daemon"].
+  agent: string[]
+  // The agent workers run. Unset: Claude Code, with its heartbeat hooks and a system prompt.
+  // Set: this command, with the worker rules and the request as one opening message.
+  workerAgent?: string[]
   // The chief is always added; do not list it here.
   leads: LeadConfig[]
   shells: ShellConfig[]
@@ -48,6 +55,7 @@ const DEFAULTS: Config = {
   tickMinutes: 120,
   maxWorkers: 4,
   repos: {},
+  agent: ['claude'],
   leads: [],
   shells: [],
   prCommands: ['code-review', 'security-review'],
